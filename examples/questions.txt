@@ -1,0 +1,22 @@
+# Example questions for the seeded demo documents.
+# Run one with: python -m docqa_agent ask "your question here"
+
+How many books can a member borrow at one time, and for how long?
+What is the fine for a late book?
+How much does printing cost in the computer room?
+When does the library open on Sunday?
+How much is the weekend course fee and can it be paid in instalments?
+What score is needed for a certificate with distinction?
+When are the instructor office hours?
+What is the best month to visit the hill town?
+How long does the pine ridge trail walk take?
+How much is the bus ticket to the hill town?
+
+# Tool requests the agent routes without retrieval:
+List the documents you have
+Show document stats
+What is 12 * 450 + 300?
+
+# Deliberately uncovered, so the agent should say it cannot find it:
+Does the library sell train tickets?
+How do submarines navigate under polar ice?
