@@ -99,3 +99,8 @@ def test_follow_up_detection():
     assert not looks_like_follow_up(
         "How much is the course fee and can it be paid in instalments?"
     )
+
+
+def test_answers_cite_at_most_three_sources(agent):
+    result = agent.ask("How many books can a member borrow at one time?")
+    assert 1 <= len(result.citations) <= 3

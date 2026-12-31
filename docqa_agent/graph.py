@@ -243,6 +243,9 @@ class DocQAAgent:
                 and matched >= needed
             ):
                 kept.append(item)
+        # Three strong excerpts ground an answer; more mostly adds noise
+        # to the prompt and to the Sources line.
+        kept = kept[:3]
         return {"results": kept, "relevant": bool(kept)}
 
     def _answer_node(self, state: AgentState) -> dict:
