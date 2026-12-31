@@ -48,8 +48,12 @@ CALCULATE_REQUEST = re.compile(
     r"^\s*(calculate|compute|what is|what's)\s+([0-9][0-9\s+\-*/().%]*[0-9)])\s*\??\s*$",
     re.IGNORECASE,
 )
+# A follow-up leans on the previous turn: it opens with a linker or uses a
+# pronoun whose referent only exists earlier. A plain "and" mid-question
+# ("fee and instalments") is not a follow-up.
 FOLLOW_UP_MARKERS = re.compile(
-    r"\b(it|that|they|them|those|these|there|then|also|what about|how about|and)\b",
+    r"^\s*(and|also|what about|how about|then)\b"
+    r"|\b(it|that|they|them|those|these)\b",
     re.IGNORECASE,
 )
 
@@ -99,7 +103,13 @@ def classify_question(question: str) -> tuple[str, str, str]:
 
 def looks_like_follow_up(question: str) -> bool:
     words = question.split()
-    return bool(FOLLOW_UP_MARKERS.search(question)) or len(words) <= 4
+    if FOLLOW_UP_MARKERS.match(question.strip()):
+        return True
+    # A short question leaning on a pronoun ("How long is it?") needs the
+    # previous turn; a long question with "it" usually names its own topic.
+    if len(words) <= 6 and re.search(r"\b(it|that|they|them|those|these)\b", question, re.I):
+        return True
+    return len(words) <= 3
 
 
 def expand_follow_up(question: str, last_question: str) -> str:
