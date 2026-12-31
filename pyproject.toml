@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docqa-agent-langgraph"
+version = "0.1.0"
+description = "A document question-answering agent built with LangGraph, BM25 retrieval and source citations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Awais Sabit" }]
+dependencies = [
+    "langgraph>=0.2",
+    "langchain-core>=0.3",
+]
+
+[project.optional-dependencies]
+gemini = ["langchain-google-genai"]
+groq = ["langchain-groq"]
+openrouter = ["langchain-openai"]
+dev = ["pytest"]
+
+[project.scripts]
+docqa-agent = "docqa_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["docqa_agent*"]
+
+[tool.setuptools.package-data]
+docqa_agent = ["sample_documents/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
