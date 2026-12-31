@@ -91,10 +91,11 @@ def classify_question(question: str) -> tuple[str, str, str]:
     text = question.strip()
     if GREETING.match(text):
         return "greeting", "", ""
-    if LIST_REQUEST.search(text):
-        return "tool", "list_documents", ""
+    # Stats first: "show document stats" also matches the list pattern.
     if STATS_REQUEST.search(text):
         return "tool", "document_stats", ""
+    if LIST_REQUEST.search(text):
+        return "tool", "list_documents", ""
     calculation = CALCULATE_REQUEST.match(text)
     if calculation:
         return "tool", "calculator", calculation.group(2).strip()
