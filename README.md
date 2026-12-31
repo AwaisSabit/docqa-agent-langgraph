@@ -149,6 +149,11 @@ tests/            pytest suite
 examples/         example questions to try
 ```
 
+See [docs/architecture.md](docs/architecture.md) for the design choices,
+[examples/questions.txt](examples/questions.txt) for questions to try, and
+[examples/ask_your_own.py](examples/ask_your_own.py) for using your own
+documents from Python.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
