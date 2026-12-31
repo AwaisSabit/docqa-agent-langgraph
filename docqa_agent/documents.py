@@ -66,6 +66,8 @@ def normalise_text(text: str) -> str:
     """Tidy whitespace without changing the words themselves."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     lines = [_WHITESPACE.sub(" ", line).strip() for line in text.split("\n")]
+    # Markdown headings name the document; they are not answerable content.
+    lines = [line for line in lines if not line.startswith("#")]
     return _BLANK_LINES.sub("\n\n", "\n".join(lines)).strip()
 
 

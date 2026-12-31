@@ -26,7 +26,7 @@ STOPWORDS = frozenset(
     should can could may might must i you he she it we they me him her us
     them my your his its our their this that these those what which who whom
     when where why how all any both each few more most other some such no
-    nor not only own same so than too very just as to from in on off up down
+    nor not only own many much same so than too very just as to from in on off up down
     """.split()
 )
 
@@ -36,11 +36,26 @@ def tokenize(text: str) -> list[str]:
     return _TOKEN.findall(text.lower())
 
 
+def stem(token: str) -> str:
+    """A tiny suffix stripper so 'books' matches 'book' and 'months' 'month'."""
+    if len(token) > 4 and token.endswith("ies"):
+        return token[:-3] + "y"
+    if len(token) > 5 and token.endswith("ing"):
+        return token[:-3]
+    if len(token) > 4 and token.endswith("ed"):
+        return token[:-2]
+    if len(token) > 3 and token.endswith("es") and not token.endswith("ss"):
+        return token[:-2]
+    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
 def content_tokens(text: str) -> list[str]:
-    """Tokens with stopwords removed; falls back to all tokens if empty."""
+    """Stemmed tokens with stopwords removed; falls back to all tokens."""
     tokens = tokenize(text)
-    kept = [token for token in tokens if token not in STOPWORDS]
-    return kept or tokens
+    kept = [stem(token) for token in tokens if token not in STOPWORDS]
+    return kept or [stem(token) for token in tokens]
 
 
 @dataclass(frozen=True)
@@ -71,6 +86,11 @@ class BM25Index:
         document_frequency: Counter[str] = Counter()
         for chunk in self.chunks:
             counts = Counter(content_tokens(chunk.text))
+            # The document name is a real signal ("course" in a handbook
+            # file name), so count it twice alongside the chunk text.
+            name_terms = content_tokens(chunk.document_name.replace("-", " ").replace("_", " "))
+            counts.update(name_terms)
+            counts.update(name_terms)
             self._term_counts.append(counts)
             self._doc_lengths.append(sum(counts.values()))
             document_frequency.update(counts.keys())
@@ -142,15 +162,19 @@ class BM25Index:
 def grade_results(
     results: list[SearchResult],
     min_score: float = 0.5,
-    min_coverage: float = 0.2,
+    min_coverage: float = 0.34,
 ) -> list[SearchResult]:
     """Keep only results strong enough to ground an answer.
 
-    A chunk must clear a small absolute score and match at least a fifth of
-    the distinct question terms. One shared rare word is not evidence.
+    A chunk must clear a small absolute score, match at least a third of
+    the distinct question terms, and share at least two terms with the
+    question (a one-term question only needs its one term). One shared
+    word is not evidence.
     """
-    return [
-        result
-        for result in results
-        if result.score >= min_score and result.coverage >= min_coverage
-    ]
+    kept = []
+    for result in results:
+        matched = len(result.matched_terms)
+        needed = 1 if result.coverage >= 0.99 and matched == 1 else 2
+        if result.score >= min_score and result.coverage >= min_coverage and matched >= needed:
+            kept.append(result)
+    return kept

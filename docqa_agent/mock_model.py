@@ -58,6 +58,12 @@ def best_sentences(question: str, blocks: list[tuple[str, str]], limit: int = 2)
                 score = overlap + overlap / max(len(terms), 1)
                 scored.append((score, -order, f"{sentence} [{citation}]"))
             order += 1
+    if not scored:
+        return []
+    # Only keep sentences close to the best match, so a stray shared word
+    # in an unrelated sentence does not pad the answer.
+    best_overlap = max(score for score, _, _ in scored)
+    scored = [item for item in scored if item[0] >= best_overlap - 1.0]
     scored.sort(reverse=True)
     chosen = [text for _, _, text in scored[:limit]]
     # Keep the answer in reading order rather than score order.

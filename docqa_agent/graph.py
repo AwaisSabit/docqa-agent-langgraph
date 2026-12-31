@@ -131,7 +131,7 @@ class DocQAAgent:
         model=None,
         top_k: int = 4,
         min_score: float = 0.5,
-        min_coverage: float = 0.2,
+        min_coverage: float = 0.34,
     ) -> None:
         self.store = store if store is not None else sample_store()
         self.model = model if model is not None else build_chat_model()
@@ -222,11 +222,16 @@ class DocQAAgent:
     def _grade_node(self, state: AgentState) -> dict:
         # Grade from the stored scores so the checkpointer state stays plain
         # data; the same thresholds are applied by retrieval.grade_results.
-        kept = [
-            item
-            for item in state.get("results", [])
-            if item["score"] >= self.min_score and item["coverage"] >= self.min_coverage
-        ]
+        kept = []
+        for item in state.get("results", []):
+            matched = len(item.get("matched_terms", []))
+            needed = 1 if item["coverage"] >= 0.99 and matched == 1 else 2
+            if (
+                item["score"] >= self.min_score
+                and item["coverage"] >= self.min_coverage
+                and matched >= needed
+            ):
+                kept.append(item)
         return {"results": kept, "relevant": bool(kept)}
 
     def _answer_node(self, state: AgentState) -> dict:
